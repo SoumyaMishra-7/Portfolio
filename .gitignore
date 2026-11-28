@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.agents/
+.codex/
+.intro-verification/
+.env
+.env.*
+!.env.example

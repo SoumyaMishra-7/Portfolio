@@ -1,0 +1,270 @@
+.skills-section {
+  position: relative;
+  min-height: 100vh;
+  padding: clamp(5rem, 10vw, 9rem) clamp(1.2rem, 4vw, 3.5rem);
+  background: #03040a;
+  color: #fff;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.skills-section::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background:
+    linear-gradient(180deg, rgba(67, 22, 101, 0.24), transparent 30%),
+    linear-gradient(115deg, transparent 0 58%, rgba(94, 112, 214, 0.1) 58.2% 70%, transparent 70.2%);
+  pointer-events: none;
+  transform: translateY(calc((var(--scene-progress, .5) - .5) * -100px));
+  will-change: transform;
+}
+
+.skills-shell {
+  width: min(100%, 92rem);
+  margin: 0 auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skills-terminal-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.35rem;
+  color: #d9f3ff;
+  font-family: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.status-dot {
+  width: 0.68rem;
+  height: 0.68rem;
+  border-radius: 999px;
+  background: #34d399;
+  box-shadow:
+    0 0 10px rgba(52, 211, 153, 0.9),
+    0 0 22px rgba(52, 211, 153, 0.38);
+  animation: status-blink 1.15s ease-in-out infinite;
+}
+
+.capabilities-list {
+  border-top: 1px solid rgba(111, 184, 255, 0.62);
+}
+
+.capability-row {
+  border-bottom: 1px solid rgba(111, 184, 255, 0.55);
+  animation: row-rise 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--row-delay);
+}
+
+.capability-trigger {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(4.5rem, 0.42fr) minmax(0, 1.4fr) 3rem;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3rem);
+  border: 0;
+  padding: clamp(1.25rem, 2.3vw, 1.8rem) 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.capability-number {
+  color: rgba(174, 184, 197, 0.62);
+  font-family: "Avenir Next", Avenir, Futura, "Century Gothic", Montserrat, Poppins, sans-serif;
+  font-size: clamp(1.6rem, 3vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1;
+  transition:
+    color 240ms ease,
+    text-shadow 240ms ease;
+}
+
+.capability-title {
+  color: #65baff;
+  font-family: "Avenir Next", Avenir, Futura, "Century Gothic", Montserrat, Poppins, sans-serif;
+  font-size: clamp(2rem, 4.4vw, 4rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  transition:
+    color 240ms ease,
+    text-shadow 240ms ease;
+}
+
+.capability-row.is-active .capability-number,
+.capability-trigger:hover .capability-number,
+.capability-trigger:focus-visible .capability-number {
+  color: #7dd3ff;
+  text-shadow:
+    0 0 14px rgba(103, 188, 255, 0.42),
+    0 0 26px rgba(167, 139, 250, 0.22);
+}
+
+.capability-row.is-active .capability-title {
+  color: #8fd0ff;
+  text-shadow:
+    0 0 0.5px rgba(143, 208, 255, 0.95),
+    0 0 20px rgba(103, 188, 255, 0.28);
+}
+
+.capability-icon {
+  width: 2rem;
+  height: 2rem;
+  justify-self: end;
+  fill: none;
+  stroke: #2b71b5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  opacity: 0.85;
+  transition:
+    opacity 240ms ease,
+    transform 240ms ease,
+    stroke 240ms ease;
+}
+
+.capability-trigger:hover .capability-icon,
+.capability-trigger:focus-visible .capability-icon,
+.capability-row.is-active .capability-icon {
+  opacity: 1;
+  stroke: #67bcff;
+  transform: translateY(-3px) scale(1.05);
+}
+
+.capability-trigger:focus-visible {
+  outline: 3px solid rgba(103, 188, 255, 0.35);
+  outline-offset: 6px;
+}
+
+.capability-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(18rem, 1fr);
+  gap: clamp(1.5rem, 5vw, 5rem);
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(24px);
+  transition:
+    max-height 420ms ease,
+    opacity 320ms ease,
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 420ms ease;
+}
+
+.capability-row.is-active .capability-panel {
+  max-height: 50rem;
+  opacity: 1;
+  padding: 0 0 clamp(1.5rem, 3vw, 2.4rem);
+  transform: translateY(0);
+}
+
+.capability-panel p {
+  position: relative;
+  margin: 0;
+  border-left: 2px solid rgba(125, 211, 255, 0.78);
+  padding-left: 1.2rem;
+  color: #aeb8c5;
+  font-family: "Avenir Next", Avenir, Futura, "Century Gothic", Montserrat, Poppins, sans-serif;
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.65;
+  box-shadow: -10px 0 24px -22px rgba(125, 211, 255, 0.9);
+}
+
+.capability-details {
+  display: grid;
+  gap: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 8px;
+  padding: clamp(1.1rem, 2vw, 1.6rem);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.capability-details span {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  color: #eef7ff;
+  font-family: "Avenir Next", Avenir, Futura, "Century Gothic", Montserrat, Poppins, sans-serif;
+  font-size: clamp(0.98rem, 1.45vw, 1.2rem);
+  font-weight: 700;
+}
+
+.capability-details strong {
+  color: #67bcff;
+  font-size: 0.92em;
+  letter-spacing: 0.08em;
+}
+
+@keyframes row-rise {
+  from {
+    opacity: 0;
+    transform: translateY(34px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes status-blink {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.36;
+    transform: scale(0.72);
+  }
+}
+
+@media (max-width: 760px) {
+  .skills-section {
+    min-height: 100svh;
+    padding-block: 4rem;
+  }
+
+  .capability-trigger {
+    grid-template-columns: 4.3rem minmax(0, 1fr) 2rem;
+    gap: 0.8rem;
+  }
+
+  .capability-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .capability-title {
+    font-size: clamp(1.7rem, 8.4vw, 2.9rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capability-row,
+  .capability-panel,
+  .capability-icon,
+  .status-dot {
+    animation: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,312 @@
+.assist-page {
+  position: relative;
+  height: 620vh;
+  min-height: 4300px;
+  background: #0a0a0a;
+  color: #f5f5f5;
+  font-family: "Helvetica Neue", "Avenir Next", Avenir, Arial, sans-serif;
+  isolation: isolate;
+}
+
+.assist-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #0a0a0a;
+}
+
+.assist-copy {
+  position: absolute;
+  z-index: 5;
+  top: clamp(2rem, 6vh, 4.5rem);
+  left: clamp(1.25rem, 6vw, 6rem);
+  width: min(88vw, 70rem);
+  mix-blend-mode: difference;
+}
+
+.assist-kicker {
+  margin: 0 0 0.8rem;
+  color: #696969;
+  font-size: clamp(0.68rem, 0.85vw, 0.82rem);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.assist-copy h2 {
+  max-width: 11ch;
+  margin: 0;
+  font-size: clamp(3rem, 7vw, 8rem);
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.065em;
+  text-wrap: balance;
+}
+
+.assist-ball {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: 50%;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #f4f2ec;
+  box-shadow: 0 0 0 1px rgba(244, 242, 236, 0.18), 0 8px 22px rgba(0, 0, 0, 0.26);
+  translate: -50% -50%;
+  will-change: transform;
+}
+
+.assist-services,
+.assist-service {
+  position: absolute;
+  inset: 0;
+}
+
+.assist-service {
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.assist-service__panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(17rem, 0.55fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 6rem);
+  width: min(77vw, 87.5rem);
+  padding: clamp(10rem, 20vh, 13rem) clamp(1.25rem, 7vw, 7rem) clamp(2rem, 6vh, 5rem);
+  overflow: clip;
+  background: transparent;
+  color: #070707;
+  will-change: clip-path;
+}
+
+.assist-service__panel::before {
+  position: absolute;
+  z-index: 0;
+  inset: -7%;
+  background: #f4f2ec;
+  content: "";
+  transform: rotate(-1.35deg) scale(1.06);
+}
+
+.assist-service__panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.assist-service--reverse .assist-service__panel {
+  right: 0;
+  left: auto;
+  grid-template-columns: minmax(17rem, 0.55fr) minmax(0, 1.45fr);
+}
+
+.assist-service--reverse .assist-service__panel::before {
+  transform: rotate(1.35deg) scale(1.06);
+}
+
+.assist-service--reverse .assist-service__visual { order: 2; }
+.assist-service--reverse .assist-service__copy { order: 1; }
+
+.assist-service__visual {
+  position: relative;
+  width: 100%;
+  max-width: 58vw;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #0e0e0e;
+  will-change: clip-path;
+}
+
+.assist-service--reverse .assist-service__visual { justify-self: end; }
+
+.assist-service__visual::before {
+  display: block;
+  padding-top: 61%;
+  content: "";
+}
+
+.assist-service__visual svg {
+  position: absolute;
+  inset: 7%;
+  width: 86%;
+  height: 86%;
+  fill: none;
+  stroke: rgba(245, 245, 245, 0.66);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.assist-service__visual svg * { vector-effect: non-scaling-stroke; }
+.assist-service__visual .service-visual__fill { fill: #f5f5f5; stroke: none; }
+.assist-service__visual .service-visual__focus { fill: rgba(245, 245, 245, 0.1); }
+
+.assist-service__copy {
+  align-self: center;
+  will-change: opacity, transform;
+}
+
+.assist-service__label {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.assist-service__label span {
+  color: #8f8f8f;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+}
+
+.assist-service__label h3 {
+  margin: 0;
+  color: #070707;
+  font-size: clamp(0.7rem, 0.95vw, 0.88rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.assist-service__rule {
+  display: block;
+  width: min(100%, 17rem);
+  height: 1px;
+  margin: clamp(1.2rem, 2.5vh, 2rem) 0;
+  background: rgba(7, 7, 7, 0.25);
+  transform-origin: left;
+}
+
+.assist-service__copy p {
+  max-width: 22ch;
+  margin: 0;
+  color: #171717;
+  font-size: clamp(1.35rem, 2.3vw, 2.2rem);
+  font-weight: 300;
+  line-height: 1.17;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.assist-page--reduced {
+  height: auto;
+  min-height: 0;
+}
+
+.assist-page--reduced .assist-stage {
+  position: relative;
+  height: auto;
+  overflow: visible;
+  padding: clamp(4rem, 9vw, 8rem) 0;
+}
+
+.assist-page--reduced .assist-copy {
+  position: relative;
+  top: auto;
+  left: auto;
+  margin: 0 clamp(1.25rem, 7vw, 7rem) clamp(4rem, 9vw, 8rem);
+}
+
+.assist-page--reduced .assist-services {
+  position: relative;
+  display: grid;
+  gap: clamp(5rem, 10vw, 9rem);
+}
+
+.assist-page--reduced .assist-service {
+  position: relative;
+  min-height: 70vh;
+  opacity: 1;
+}
+
+.assist-page--reduced .assist-service__panel {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+  clip-path: none;
+}
+
+@media (max-width: 760px) {
+  .assist-page {
+    height: 540vh;
+    min-height: 3600px;
+  }
+
+  .assist-copy {
+    top: 5vh;
+    left: 1.25rem;
+    width: calc(100% - 2.5rem);
+  }
+
+  .assist-copy h2 {
+    max-width: 10ch;
+    font-size: clamp(3rem, 14vw, 5.4rem);
+  }
+
+  .assist-ball {
+    width: 12px;
+    height: 12px;
+  }
+
+  .assist-service__panel,
+  .assist-service--reverse .assist-service__panel {
+    right: auto;
+    left: 0;
+    width: 100%;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 1.5rem;
+    padding: 25vh 1.25rem 5vh;
+  }
+
+  .assist-service__visual,
+  .assist-service--reverse .assist-service__visual {
+    order: 1;
+    width: 100%;
+    max-width: none;
+  }
+
+  .assist-service__copy,
+  .assist-service--reverse .assist-service__copy {
+    order: 2;
+  }
+
+  .assist-service__label {
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .assist-service__rule {
+    margin-block: 1rem;
+  }
+
+  .assist-service__copy p {
+    max-width: 27ch;
+    font-size: clamp(1.25rem, 5.8vw, 1.75rem);
+  }
+
+  .assist-page--reduced .assist-service {
+    min-height: auto;
+    padding-block: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assist-service,
+  .assist-service__panel,
+  .assist-service__visual,
+  .assist-service__copy,
+  .assist-service__rule,
+  .assist-copy {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}
