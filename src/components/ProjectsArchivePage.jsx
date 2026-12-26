@@ -24,7 +24,7 @@ export default function ProjectsArchivePage() {
         </header>
         <div className="archive-filters" aria-label="Filter projects">
           {filters.map(item => <button key={item.id} onClick={() => setFilter(item.id)} aria-pressed={filter === item.id} type="button">{item.label}</button>)}
-          <span className="archive-count" aria-live="polite">{projects.length} projects</span>
+          <span className="archive-count" aria-live="polite">{projects.length} {projects.length === 1 ? 'project' : 'projects'}</span>
         </div>
         <div className="featured-projects-grid">
           {projects.map(project => (
