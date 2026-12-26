@@ -37,7 +37,7 @@ export default function ProjectPreview({ project }) {
   }, [visible, manual]);
 
   return (
-    <figure ref={frame} className="project-preview" style={{ '--matte': project.matte, '--project-accent': project.accent }}>
+    <figure ref={frame} className="project-preview" style={{ '--matte': project.matte, '--project-accent': project.accent, '--preview-ratio': project.previewRatio }}>
       <div className="project-preview-matte" style={{ backgroundImage: `url(${base}.jpg)` }} aria-hidden="true" />
       <div className="project-preview-screen">
         <video ref={video} muted loop playsInline preload="none" poster={`${base}.jpg`} src={visible ? `${base}.mp4` : undefined}
@@ -57,6 +57,7 @@ export default function ProjectPreview({ project }) {
 export function ProjectLinks({ project }) {
   return <div className="project-links">
     <a className="project-link project-link--primary" href={project.live} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title} live project`}>Live project <span aria-hidden="true">↗</span></a>
+    {project.walkthrough && <a className="project-link" href={`/projects/${project.id}.mp4`} target="_blank" rel="noopener noreferrer">Full walkthrough <span aria-hidden="true">↗</span></a>}
     {project.source && <a className="project-link" href={project.source} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.title} source code`}>Source code <span aria-hidden="true">↗</span></a>}
   </div>;
 }

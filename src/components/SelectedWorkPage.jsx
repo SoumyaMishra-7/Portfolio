@@ -8,7 +8,7 @@ export default function SelectedWorkPage() {
       <div className="selected-work-shell">
         <header className="selected-work-intro" data-reveal>
           <h2 id="selected-work-title">✦ SELECTED WORK</h2>
-          <p>Four projects that reflect how I build, from engineering workflows to real customer experiences.</p>
+          <p>Three projects that reflect my approach to full-stack engineering and product development.</p>
         </header>
         <div className="selected-work-stack">
           {selectedProjects.map((project, index) => (

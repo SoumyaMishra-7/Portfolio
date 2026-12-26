@@ -15,3 +15,10 @@
 .archive-experience { margin-top:clamp(6rem,10vw,10rem); }
 @media(max-width:1000px) { .featured-projects-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:650px) { .featured-projects-grid { grid-template-columns:1fr; gap:3.4rem; } .projects-archive-heading { align-items:start; flex-direction:column; } }
+
+.archive-filters { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; margin:0 0 2.25rem; }
+.archive-filters button { font:inherit; font-size:.85rem; color:#aaaab0; border:1px solid #ffffff24; background:transparent; border-radius:3px; padding:.65rem .9rem; cursor:pointer; }
+.archive-filters button[aria-pressed="true"] { color:#141414; background:#f1f0eb; border-color:#f1f0eb; }
+.archive-filters button:hover { border-color:#f1f0eb; }
+.archive-filters button:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+.archive-count { color:#92949d; font:500 .72rem/1.4 "SFMono-Regular",Consolas,monospace; margin-left:auto; }

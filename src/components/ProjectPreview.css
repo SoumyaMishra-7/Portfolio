@@ -22,7 +22,7 @@
 }
 .project-preview-screen {
   position: relative;
-  aspect-ratio: 1363 / 936;
+  aspect-ratio: var(--preview-ratio, 1363 / 936);
   border-radius: 7px;
   overflow: hidden;
   background: #151719;
