@@ -11,31 +11,31 @@ const SERVICES = [
     title: 'Full-Stack Development',
     line: 'I build complete, production-minded applications — connecting responsive interfaces to reliable backend services, structured data and maintainable business logic.',
     skills: ['React & TypeScript', 'FastAPI', 'Node.js & Express', 'PostgreSQL'],
-    position: 46, range: [0.12, 0.28],
+    side: 'right', position: 72, range: [0.09, 0.235],
   },
   {
     title: 'API Integration & Data Flow',
     line: 'I connect systems through validated APIs and predictable data flows. I work with real-time updates, external integrations, retries and resilient communication between services.',
     skills: ['REST APIs', 'WebSockets', 'Validation', 'Retries & idempotency'],
-    position: 56.5, range: [0.29, 0.45],
+    side: 'left', position: 28, range: [0.265, 0.410],
   },
   {
     title: 'Debugging & Optimization',
     line: 'I investigate bottlenecks, backend failures and inconsistent application behaviour, then improve reliability using systematic debugging, targeted optimization and regression testing.',
     skills: ['Performance analysis', 'Logs & tracing', 'API testing', 'Async processing'],
-    position: 67, range: [0.46, 0.62],
+    side: 'right', position: 76, range: [0.44, 0.585],
   },
   {
     title: 'Clean UI & User Experience',
     line: 'I translate complex functionality into interfaces that feel intuitive, responsive and intentional. I care about hierarchy, interaction design and smooth, purposeful motion.',
     skills: ['Responsive interfaces', 'React components', 'Accessible interactions', 'Motion design'],
-    position: 77.5, range: [0.63, 0.79],
+    side: 'left', position: 32, range: [0.615, 0.760],
   },
   {
     title: 'Project Architecture',
     line: 'I structure applications around maintainable boundaries, scalable data workflows and dependable deployment practices — from asynchronous jobs to service integrations.',
     skills: ['Modular services', 'Celery & Redis', 'Docker', 'CI/CD'],
-    position: 88, range: [0.80, 0.96],
+    side: 'right', position: 88, range: [0.79, 0.935],
   },
 ];
 
@@ -66,7 +66,7 @@ export default function AssistSection() {
     if(reduced || !section || !stage || !orb) return;
     const chapters=Array.from(orb.querySelectorAll('.assist-orb-chapter'));
     const groups=chapters.map(c=>Array.from(c.querySelectorAll('[data-orb-reveal]')));
-    let width=0,height=0,panelW=0,panelH=0,panelLeft=0,panelTop=0,small=14;
+    let width=0,height=0,panelW=0,panelH=0,panelLeftRight=0,panelLeftLeft=0,panelTop=0,small=14;
     let active=-1,lastP=0,raw=0;
     const playhead={value:0};
 
@@ -75,7 +75,8 @@ export default function AssistSection() {
       const mobile=width<=760;
       small=mobile?12:14;
       panelW=width*(mobile?.89:.54);
-      panelLeft=width*(mobile?.06:.40);
+      panelLeftRight=width*(mobile?.055:.40);
+      panelLeftLeft=width*(mobile?.055:.06);
       panelTop=height*(mobile?.34:.33);
       panelH=height-panelTop-height*.065;
       orb.style.setProperty('--orb-panel-w',panelW+'px');
@@ -92,12 +93,14 @@ export default function AssistSection() {
       for(let i=0;i<SERVICES.length;i++){
         const item=SERVICES[i], [start,end]=item.range, point=item.position/100;
         if(p<start){
-          x=mix(priorX,point,ease(clamp((p-priorTime)/(start-priorTime))));
+          const travel=clamp((p-priorTime)/(start-priorTime));
+          x=mix(priorX,point,ease(travel));
+          y-=Math.sin(Math.PI*travel)*.045;
           break;
         }
         if(p<=end){
           x=point;idx=i;
-          const open=clamp((p-start)/.052),close=clamp((end-p)/.046);
+          const open=clamp((p-start)/.043),close=clamp((end-p)/.040);
           morph=ease(Math.min(open,close));
           op=Math.min(clamp((open-.49)/.51),clamp((close-.50)/.50));
           break;
@@ -117,6 +120,7 @@ export default function AssistSection() {
         });
       }
       const w=mix(small,panelW,morph),h=mix(small,panelH,morph);
+      const panelLeft=idx>=0&&SERVICES[idx].side==='left'?panelLeftLeft:panelLeftRight;
       const cx=mix(x*width,panelLeft+panelW/2,morph);
       const cy=mix(y*height,panelTop+panelH/2,morph);
       gsap.set(orb,{x:cx-w/2,y:cy-h/2,width:w,height:h,borderRadius:(50*(1-morph))+'%'});
