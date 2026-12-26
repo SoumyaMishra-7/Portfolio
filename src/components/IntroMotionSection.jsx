@@ -2,53 +2,96 @@ import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'mo
 import { useEffect, useRef, useState } from 'react';
 import './IntroMotionSection.css';
 
-const INTRO_DURATION = 4750;
-const HANDOFF_START = 4080;
-const INTRO_SECTION_DURATION = 1900;
+const portraitStyles = "@import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');\n\n.portrait-home a{color:inherit;text-decoration:none}.portrait-home a:focus-visible,.portrait-home button:focus-visible{outline:2px solid #fff9e4;outline-offset:5px}\n.portrait-home{font-family:Arial,sans-serif;color:#fff9e4;min-height:100svh;display:flex;flex-direction:column;background:#241733}\n.portrait-header{flex-shrink:0;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 2.85vw;position:relative;z-index:5;font-size:.86rem}\n.portrait-nav{display:flex;gap:clamp(14px,2.6vw,42px);align-items:center}.portrait-nav a{opacity:.83}.portrait-nav a:hover,.portrait-nav a:focus-visible{opacity:1}.portrait-nav .portrait-active{opacity:1;text-decoration:underline;text-underline-offset:4px}\n.portrait-contact{display:flex;align-items:center;gap:.8rem}.portrait-contact span{display:grid;place-items:center;border:1px solid #ffffff35;border-radius:50%;width:30px;height:30px}\n.portrait-hero{position:relative;isolation:isolate;flex:1;min-height:calc(100svh - 56px);overflow:hidden;container-type:size;background:#4f375e}\n.portrait-media{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;object-position:50% 50%;display:block;user-select:none;pointer-events:none}\n#portrait-home-wind{visibility:hidden}#portrait-home-wind.ready{visibility:visible}\n/* Optical focus: one live portrait, blurred only outside the moving selection. */\n.portrait-focus-blur{position:absolute;inset:0;z-index:1;pointer-events:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);\n --l:calc(var(--frame-x,50%) - var(--frame-w,30%)/2);--r:calc(var(--frame-x,50%) + var(--frame-w,30%)/2);--t:calc(var(--frame-y,42%) - var(--frame-h,54%)/2);--b:calc(var(--frame-y,42%) + var(--frame-h,54%)/2);\n clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--l) var(--t),var(--l) var(--b),var(--r) var(--b),var(--r) var(--t),var(--l) var(--t),0 0)}\n@media(pointer:coarse),(prefers-reduced-motion:reduce){.portrait-focus-blur{display:none}}\n\n.portrait-display-name{position:absolute;inset:0;margin:0;pointer-events:none;color:#fffbe5;z-index:2;font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;font-size:min(13.6vw,22vh);letter-spacing:-.025em;line-height:1.02;text-transform:uppercase}\n.portrait-display-name span{position:absolute;white-space:nowrap;display:block;left:2.85%;top:6.5%}\n.portrait-display-name .portrait-last{left:auto;top:auto;right:2.85%;bottom:5.7%}\n.portrait-focus{position:absolute;z-index:3;width:var(--frame-w,30%);height:var(--frame-h,54%);left:var(--frame-x,50%);top:var(--frame-y,42%);transform:translate(-50%,-50%);border:1px solid rgba(255,249,228,.87);pointer-events:none}\n.portrait-focus i{position:absolute;width:8px;height:8px;background:#fffbe5}.portrait-focus i:nth-child(1){top:-4px;left:-4px}.portrait-focus i:nth-child(2){top:-4px;right:-4px}.portrait-focus i:nth-child(3){bottom:-4px;left:-4px}.portrait-focus i:nth-child(4){bottom:-4px;right:-4px}\n/* Editor-style cursor, aligned to the real pointer hotspot. */\n.portrait-pointer{display:none;position:absolute;z-index:6;left:var(--pointer-x,50%);top:var(--pointer-y,42%);width:34px;height:36px;pointer-events:none;transform:translate(-3px,-3px);filter:drop-shadow(0 2px 3px #160c244d)}\n@media(pointer:fine) and (prefers-reduced-motion:no-preference){.portrait-hero.cursor-ready{cursor:none}.portrait-hero.cursor-ready:not(.pointer-away) .portrait-pointer{display:block}.portrait-hero.cursor-ready:has(.portrait-motion:hover) .portrait-pointer{display:none}}\n.portrait-motion{position:absolute;z-index:4;bottom:2.5%;left:2.85%;color:#fffbe5;border:1px solid #fff9e44a;border-radius:30px;background:#271a344f;font:inherit;font-size:.75rem;cursor:pointer;padding:.65rem .9rem;transition:background .2s}.portrait-motion:hover{background:#271a34b3}\n@media(max-width:640px){.portrait-header{height:58px;padding:0 5vw;font-size:.78rem}.portrait-nav{gap:18px}.portrait-nav .portrait-about{display:none}.portrait-hero{min-height:calc(100svh - 58px)}.portrait-display-name{font-size:23vw;letter-spacing:-.028em}.portrait-display-name span{left:4%;top:5%}.portrait-display-name .portrait-last{right:4%;bottom:7%}.portrait-media{object-position:52% 50%}.portrait-motion{left:4%;bottom:2%;font-size:.68rem}.portrait-contact{gap:.4rem}}\n@media(pointer:coarse),(prefers-reduced-motion:reduce){.portrait-focus{display:none}}\n@media(prefers-reduced-motion:reduce){#portrait-home-wind{display:none}.portrait-motion{display:none}}\n";
 
-function IntroWords() {
-  return <div className="opening-system__word-track" aria-hidden="true">
-    <strong className="opening-system__word opening-system__word--hi">HI!</strong>
-    <strong className="opening-system__word opening-system__word--im">I&apos;M</strong>
-    <strong className="opening-system__word opening-system__word--name">SOUMYA</strong>
-  </div>;
+function PortraitHero() {
+ const heroRef=useRef(null),photoRef=useRef(null),canvasRef=useRef(null),buttonRef=useRef(null);
+ useEffect(()=>{
+ const hero=heroRef.current, photo=photoRef.current, canvas=canvasRef.current, btn=buttonRef.current, reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const controller=new AbortController(), signal=controller.signal;
+ if(!hero||!photo||!canvas||!btn)return;
+ let x=0,y=0,tx=0,ty=0,w=0,h=0,fw=0,fh=0,cursorRAF=0;
+ const clamp=(v,a,b)=>Math.min(Math.max(v,a),b);
+ function renderFrame(){hero.style.setProperty('--frame-x',x+'px');hero.style.setProperty('--frame-y',y+'px')}
+ function sizeFrame(){const r=hero.getBoundingClientRect();w=r.width;h=r.height;fw=Math.min(w*.30,h*.62);fh=Math.min(h*.54,fw*1.12);hero.style.setProperty('--frame-w',fw+'px');hero.style.setProperty('--frame-h',fh+'px');x=tx=w*.5;y=ty=h*.42;renderFrame()}
+ function advance(){x+=(tx-x)*.14;y+=(ty-y)*.14;renderFrame();if(Math.abs(tx-x)+Math.abs(ty-y)>.16)cursorRAF=requestAnimationFrame(advance);else{cursorRAF=0;x=tx;y=ty;renderFrame()}}
+ function move(e){if(e.pointerType==='touch'||reduce.matches)return;const b=hero.getBoundingClientRect();hero.classList.remove('pointer-away');const px=e.clientX-b.left,py=e.clientY-b.top;hero.style.setProperty('--pointer-x',px+'px');hero.style.setProperty('--pointer-y',py+'px');tx=clamp(px,fw/2,w-fw/2);ty=clamp(py,fh/2,h-fh/2);if(!cursorRAF)cursorRAF=requestAnimationFrame(advance)}
+ hero.addEventListener('pointermove',move,{passive:true,signal});hero.addEventListener('pointerleave',()=>{hero.classList.add('pointer-away');tx=w*.5;ty=h*.42;if(!cursorRAF)cursorRAF=requestAnimationFrame(advance)},{signal});window.addEventListener('resize',sizeFrame,{passive:true,signal});sizeFrame();hero.classList.add('cursor-ready');
+ // A single high-resolution image is sampled in a stationary coordinate system.
+ // Only the feathered right-hand free-hair region is displaced. There are no AI video frames to morph or flicker.
+ const stopWind=fallback2D();
+ function fallback2D(){
+   const ctx=canvas.getContext('2d',{alpha:false});
+   if(!ctx)return;
+   let running=!reduce.matches, visible=true, raf=0, t=0, last=0, drawn=0, loaded=false;
+   const smooth=(a,b,v)=>{let x=Math.max(0,Math.min(1,(v-a)/(b-a)));return x*x*(3-2*x)};
+   // A feathered, continuous inverse warp samples the same source pixels at every frame.
+   // It affects only the loose hair to the right of the face; no generated frames, cuts or whole-body movement.
+   let patch, source, cols, rows, left, top, pw, ph;
+   function initialize(){
+     const W=canvas.width,H=canvas.height;
+     left=Math.floor(W*.64); top=Math.floor(H*.39);
+     pw=Math.ceil(W*.23); ph=Math.min(H-top,Math.ceil(H*.61));
+     source=ctx.getImageData(left,top,pw,ph);
+     patch=ctx.createImageData(pw,ph);
+     cols=Array.from({length:pw},(_,j)=>{const x=(left+j)/W;return [smooth(.654,.710,x)*(1-smooth(.79,.855,x)),smooth(.697,.742,x)*(1-smooth(.82,.865,x))]});
+     rows=Array.from({length:ph},(_,j)=>{const y=(top+j)/H;return [y,smooth(.415,.50,y)*(1-smooth(.88,.985,y)),smooth(.455,.49,y)*(1-smooth(.665,.74,y))]});
+   }
+   function draw(t){
+     const input=source.data,out=patch.data,W=canvas.width;
+     for(let y=0;y<ph;y++){
+       const [v,weight,wisp]=rows[y];
+       const sway=W*weight*(.0041*Math.sin(t*.78-v*8)+.0013*Math.sin(t*1.25+v*11));
+       const fly=W*wisp*.0033*Math.sin(t*.84-v*9);
+       for(let x=0;x<pw;x++){
+         const [a,b]=cols[x],u=Math.max(0,Math.min(pw-1,x-sway*a-fly*b)),i=Math.floor(u),f=u-i;
+         const j=(y*pw+i)*4,k=(y*pw+x)*4,j2=(y*pw+Math.min(pw-1,i+1))*4;
+         out[k]=input[j]+(input[j2]-input[j])*f;
+         out[k+1]=input[j+1]+(input[j2+1]-input[j+1])*f;
+         out[k+2]=input[j+2]+(input[j2+2]-input[j+2])*f;
+         out[k+3]=255;
+       }
+     }
+     ctx.putImageData(patch,left,top);
+   }
+   function frame(now){if(!running||!visible||document.hidden||!loaded){raf=0;last=0;return}if(last)t+=(now-last)/1000;last=now;if(now-drawn>24){draw(t);drawn=now}raf=requestAnimationFrame(frame)}
+   function sync2(){if(running&&visible&&!document.hidden&&loaded){if(!raf){last=0;raf=requestAnimationFrame(frame)}}else if(raf){cancelAnimationFrame(raf);raf=0;last=0}btn.setAttribute('aria-pressed',String(!running));btn.textContent=running?'Pause motion  Ⅱ':'Play motion  ▶'}
+   function ready2(){if(!photo.naturalWidth)return;canvas.width=photo.naturalWidth;canvas.height=photo.naturalHeight;ctx.drawImage(photo,0,0);initialize();loaded=true;draw(0);canvas.classList.add('ready');btn.hidden=false;sync2()}
+   btn.addEventListener('click',()=>{running=!running;sync2()},{signal});document.addEventListener('visibilitychange',sync2,{signal});reduce.addEventListener('change',()=>{running=!reduce.matches;sync2()},{signal});
+   const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false;sync2()});observer.observe(hero);
+   if(photo.complete)ready2();else photo.addEventListener('load',ready2,{once:true,signal});
+   return ()=>{observer.disconnect();if(raf)cancelAnimationFrame(raf);canvas.classList.remove('ready')};
+ }
+
+ return ()=>{controller.abort();if(cursorRAF)cancelAnimationFrame(cursorRAF);stopWind?.();hero.classList.remove('cursor-ready')};
+ },[]);
+ return <section className="portrait-home" id="home" aria-labelledby="portrait-home-title">
+  <style>{portraitStyles}</style>
+  <header className="portrait-header"><nav className="portrait-nav" aria-label="Portfolio navigation"><a className="portrait-active" href="#home" aria-current="page">Home</a><a href="#selected-work">Work</a><a className="portrait-about" href="#creative-world-heading">About</a><a href="#projects">Archive</a></nav><a className="portrait-contact" href="#get-in-touch-title">Contact me <span aria-hidden="true">↗</span></a></header>
+  <div className="portrait-hero" ref={heroRef} aria-label="Portrait of Soumya Mishra">
+   <img className="portrait-media" ref={photoRef} src="/portrait/editorial-portrait.webp" alt="Soumya Mishra in a lavender outfit, looking over her shoulder against a purple gradient" fetchPriority="high" draggable={false}/>
+   <canvas className="portrait-media" id="portrait-home-wind" ref={canvasRef} aria-hidden="true"/>
+   <div className="portrait-focus-blur" aria-hidden="true"/>
+   <h1 className="portrait-display-name" id="portrait-home-title"><span>Soumya</span><span className="portrait-last">Mishra</span></h1>
+   <div className="portrait-focus" aria-hidden="true"><i/><i/><i/><i/></div>
+   <svg className="portrait-pointer" viewBox="0 0 34 36" aria-hidden="true" focusable="false"><path d="M3 3 L8.5 32 L15.4 22.1 L30.2 17.5 Z" fill="#121016" stroke="#fff9e4" strokeWidth="1.65" strokeLinejoin="round"/></svg>
+   <button className="portrait-motion" ref={buttonRef} type="button" aria-pressed="false" hidden>Pause motion &nbsp;Ⅱ</button>
+  </div>
+ </section>;
 }
 
 export default function IntroMotionSection() {
   const sectionRef = useRef(null);
-  const [handoffStarted, setHandoffStarted] = useState(false);
-  const [introComplete, setIntroComplete] = useState(false);
-  const [unlocked, setUnlocked] = useState(false);
+  const [visible, setVisible] = useState(false);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] });
   const progress = useSpring(scrollYProgress, { stiffness: 85, damping: 28, mass: 0.35 });
 
   useEffect(() => {
-    if (reduced) {
-      setHandoffStarted(true);
-      setIntroComplete(true);
-      setUnlocked(true);
-      return undefined;
-    }
-
-    const handoffTimer = window.setTimeout(() => setHandoffStarted(true), HANDOFF_START);
-    const introTimer = window.setTimeout(() => setIntroComplete(true), INTRO_DURATION);
-    const unlockTimer = window.setTimeout(
-      () => setUnlocked(true),
-      HANDOFF_START + INTRO_SECTION_DURATION,
-    );
-    document.documentElement.classList.add('opening-sequence-active');
-    return () => {
-      window.clearTimeout(handoffTimer);
-      window.clearTimeout(introTimer);
-      window.clearTimeout(unlockTimer);
-      document.documentElement.classList.remove('opening-sequence-active');
-    };
-  }, [reduced]);
-
-  useEffect(() => {
-    if (unlocked) document.documentElement.classList.remove('opening-sequence-active');
-  }, [unlocked]);
+    const observer = new IntersectionObserver(entries => {if(entries[0]?.isIntersecting){setVisible(true);observer.disconnect();}}, {threshold:0.12});
+    if(sectionRef.current)observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   const pageIntroOpacity = useTransform(progress, [0, 0.22, 0.74], [1, 1, 0]);
   const pageIntroY = useTransform(progress, [0, 0.74], [0, -45]);
@@ -57,28 +100,11 @@ export default function IntroMotionSection() {
   const handoffBallScale = useTransform(progress, [0, 0.12, 0.24], [1, 1, 2]);
   const handoffBallOpacity = useTransform(progress, [0, 0.08, 0.16, 0.88, 1], [0, 0, 1, 1, 0]);
 
-  return <section ref={sectionRef} className={`opening-system ${reduced ? 'opening-system--reduced' : ''}`} aria-label="Soumya introduction">
+  return <><PortraitHero /><section ref={sectionRef} className={`opening-system ${reduced ? 'opening-system--reduced' : ''}`} aria-label="Soumya introduction">
     <div className="opening-system__stage">
-      {!introComplete && !reduced && <div className="opening-system__intro-sequence" aria-hidden="true">
-        <div className="opening-system__intro-light">
-          <IntroWords />
-          <div className="opening-system__preloader" aria-hidden="true">
-            <div className="opening-system__preloader-orbit">
-              <i className="opening-system__preloader-ripple" />
-              <i className="opening-system__preloader-ring" />
-              <i className="opening-system__preloader-ball" />
-            </div>
-            <div className="opening-system__preloader-progress"><i /></div>
-            <p>Initializing experience</p>
-          </div>
-        </div>
-        <div className="opening-system__intro-circle">
-          <IntroWords />
-        </div>
-      </div>}
       <motion.div
-        className={`opening-system__page-intro ${handoffStarted ? 'opening-system__page-intro--visible' : ''}`}
-        style={unlocked && !reduced ? { opacity: pageIntroOpacity, y: pageIntroY } : undefined}
+        className={`opening-system__page-intro ${(visible || reduced) ? 'opening-system__page-intro--visible' : ''}`}
+        style={!reduced ? { opacity: pageIntroOpacity, y: pageIntroY } : undefined}
       >
         <div className="opening-system__entry-line" aria-hidden="true" />
         <div className="opening-system__entry-marker" aria-hidden="true">
@@ -91,11 +117,11 @@ export default function IntroMotionSection() {
           <span><b>real-world use.</b></span>
         </p>
       </motion.div>
-      {unlocked && !reduced && <motion.i
+      {!reduced && <motion.i
         className="opening-system__handoff-ball"
         style={{ x: handoffBallX, y: handoffBallY, scale: handoffBallScale, opacity: handoffBallOpacity }}
         aria-hidden="true"
       />}
     </div>
-  </section>;
+  </section></>;
 }
