@@ -4,24 +4,19 @@ import './GetInTouchSection.css';
 
 const contactLinks = [
   {
-    label: 'Email',
-    value: 'soumyamishra788@example.com',
-    href: 'mailto:soumyamishra788@example.com'
-  },
-  {
     label: 'Location',
     value: 'India',
-    href: '#'
+    href: null
   },
   {
     label: 'Github',
     value: 'https://github.com/SoumyaMishra-7',
-    href: '#'
+    href: 'https://github.com/SoumyaMishra-7'
   },
   {
     label: 'Linkedin',
     value: 'https://www.linkedin.com/in/soumya-mishra-0828a529a/',
-    href: '#'
+    href: 'https://www.linkedin.com/in/soumya-mishra-0828a529a/'
   }
 ];
 
@@ -56,10 +51,13 @@ export default function GetInTouchSection() {
 
             <div className="contact-link-list" aria-label="Contact details">
               {contactLinks.map((link) => (
-                <a className="contact-link-row" href={link.href} key={link.label}>
+                link.href ? <a className="contact-link-row" href={link.href} target="_blank" rel="noopener noreferrer" key={link.label}>
                   <span>{link.label}</span>
                   <strong>{link.value}</strong>
-                </a>
+                </a> : <div className="contact-link-row" key={link.label}>
+                  <span>{link.label}</span>
+                  <strong>{link.value}</strong>
+                </div>
               ))}
             </div>
           </aside>

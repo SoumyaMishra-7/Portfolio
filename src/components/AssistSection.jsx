@@ -7,31 +7,31 @@ const SERVICES = [
     title: 'Full-Stack Development',
     line: 'I can help you design and build complete web applications, from intuitive frontend interfaces to scalable backend systems.',
     visual: 'application',
-    range: [0.07, 0.2],
+    range: [0.10, 0.29],
   },
   {
     title: 'API Integration & Data Flow',
     line: 'I can help you integrate external APIs and manage data flow across your application.',
     visual: 'api',
-    range: [0.26, 0.39],
+    range: [0.28, 0.46],
   },
   {
     title: 'Debugging & Optimization',
     line: 'I can help identify bugs and improve performance in your applications.',
     visual: 'debug',
-    range: [0.45, 0.58],
+    range: [0.45, 0.63],
   },
   {
     title: 'Clean UI & User Experience',
     line: 'I can help create responsive and user-friendly interfaces.',
     visual: 'interface',
-    range: [0.64, 0.77],
+    range: [0.62, 0.80],
   },
   {
     title: 'Project Architecture',
     line: 'I can help structure your projects in a scalable and maintainable way.',
     visual: 'architecture',
-    range: [0.83, 0.96],
+    range: [0.79, 1],
   },
 ];
 
@@ -99,8 +99,8 @@ function ServiceVisual({ type }) {
 
 function ServiceFrame({ service, index, progress, reduced }) {
   const [start, end] = service.range;
-  const direction = index % 2 === 0 ? 1 : -1;
-  const panelOrigin = index % 2 === 0 ? '9% 50%' : '58% 50%';
+  const direction = 1;
+  const panelOrigin = '90% 50%';
   const opacity = useTransform(progress, [start, start + 0.022, end - 0.018, end], [0, 1, 1, 0]);
   const x = useTransform(progress, [start, start + 0.032, end - 0.03, end], [direction * 24, 0, 0, direction * -24]);
   const panelClip = useTransform(
@@ -113,13 +113,13 @@ function ServiceFrame({ service, index, progress, reduced }) {
       `ellipse(8px 8px at ${panelOrigin})`,
     ],
   );
-  const visualClip = useTransform(progress, [start - 0.01, start + 0.055], ['inset(0 100% 0 0)', 'inset(0 0% 0 0)']);
+  const visualClip = useTransform(progress, [start - 0.01, start + 0.055], ['inset(0 0 0 100%)', 'inset(0 0 0 0)']);
   const lineScale = useTransform(progress, [start + 0.015, start + 0.065], [0, 1]);
   const metaY = useTransform(progress, [start + 0.035, start + 0.08], [32, 0]);
   const metaOpacity = useTransform(progress, [start + 0.035, start + 0.08], [0, 1]);
 
   return <motion.article
-    className={`assist-service ${index % 2 ? 'assist-service--reverse' : ''}`}
+    className="assist-service assist-service--right"
     style={reduced ? undefined : { opacity, x }}
     aria-hidden={!reduced && undefined}
   >
@@ -146,8 +146,8 @@ export default function AssistSection() {
   const progress = useSpring(scrollYProgress, { stiffness: 92, damping: 27, mass: 0.32 });
   const titleOpacity = useTransform(progress, [0, 0.035, 0.19, 0.3], [0, 1, 1, 0]);
   const titleY = useTransform(progress, [0, 0.08, 0.3], [48, 0, -60]);
-  const ballStops = [0, 0.07, 0.2, 0.26, 0.39, 0.45, 0.58, 0.64, 0.77, 0.83, 0.96, 1];
-  const ballX = useTransform(progress, ballStops, ['-43vw', '-43vw', '-43vw', '18vw', '18vw', '-43vw', '-43vw', '18vw', '18vw', '-43vw', '-43vw', '18vw']);
+  // A single rightward sweep, then a stationary reveal anchor for every service.
+  const ballX = useTransform(progress, [0, 0.13, 1], ['-43vw', '43vw', '43vw']);
   const ballY = useTransform(progress, [0, 1], ['50vh', '50vh']);
   const ballScale = useTransform(progress, [0, 0.08, 0.13], [0.7, 0.9, 1]);
 

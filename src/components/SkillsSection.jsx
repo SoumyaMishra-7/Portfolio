@@ -79,7 +79,7 @@ export default function SkillsSection() {
       <div className="skills-shell">
         <h2 id="skills-heading" className="visually-hidden">Skills and capabilities</h2>
 
-        <div className="skills-terminal-title" aria-hidden="true" data-reveal>
+        <div className="skills-terminal-title" aria-hidden="true">
           <span className="status-dot" />
           <span>Technical Arsenal</span>
         </div>

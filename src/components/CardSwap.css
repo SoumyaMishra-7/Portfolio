@@ -101,18 +101,18 @@
   z-index: 1;
 }
 
-.assist-service--reverse .assist-service__panel {
+.assist-service--right .assist-service__panel {
   right: 0;
   left: auto;
   grid-template-columns: minmax(17rem, 0.55fr) minmax(0, 1.45fr);
 }
 
-.assist-service--reverse .assist-service__panel::before {
+.assist-service--right .assist-service__panel::before {
   transform: rotate(1.35deg) scale(1.06);
 }
 
-.assist-service--reverse .assist-service__visual { order: 2; }
-.assist-service--reverse .assist-service__copy { order: 1; }
+.assist-service--right .assist-service__visual { order: 2; }
+.assist-service--right .assist-service__copy { order: 1; }
 
 .assist-service__visual {
   position: relative;
@@ -123,7 +123,7 @@
   will-change: clip-path;
 }
 
-.assist-service--reverse .assist-service__visual { justify-self: end; }
+.assist-service--right .assist-service__visual { justify-self: end; }
 
 .assist-service__visual::before {
   display: block;
@@ -254,7 +254,7 @@
   }
 
   .assist-service__panel,
-  .assist-service--reverse .assist-service__panel {
+  .assist-service--right .assist-service__panel {
     right: auto;
     left: 0;
     width: 100%;
@@ -266,14 +266,14 @@
   }
 
   .assist-service__visual,
-  .assist-service--reverse .assist-service__visual {
+  .assist-service--right .assist-service__visual {
     order: 1;
     width: 100%;
     max-width: none;
   }
 
   .assist-service__copy,
-  .assist-service--reverse .assist-service__copy {
+  .assist-service--right .assist-service__copy {
     order: 2;
   }
 
@@ -309,4 +309,11 @@
     transform: none !important;
     clip-path: none !important;
   }
+}
+
+/* Every service shares one right-anchored panel. The ball never zig-zags. */
+.assist-ball { mix-blend-mode: difference; }
+.assist-service--right .assist-service__panel { right: 0; left: auto; }
+@media (max-width: 760px) {
+  .assist-service--right .assist-service__panel { right: 0; left: auto; }
 }
