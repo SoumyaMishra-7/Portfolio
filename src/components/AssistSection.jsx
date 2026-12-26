@@ -1,7 +1,11 @@
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
+import { useReducedMotion } from 'motion/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
 import './CardSwap.css';
 
+gsap.registerPlugin(ScrollTrigger);
 const SERVICES = [
   {
     title: 'Full-Stack Development',
@@ -35,64 +39,130 @@ const SERVICES = [
   },
 ];
 
-function ExpertisePanel({ service, index, progress, reduced, mobile }) {
-  const [start, end] = service.range;
-  // The reveal starts at the exact point on the panel's upper edge under the ball.
-  const origin = mobile ? (service.position - 8) / 87 * 100 : (service.position - 40) / 54 * 100;
-  const radius = useTransform(progress, [start, start + 0.046, end - 0.036, end], [0, 145, 145, 0]);
-  const clipPath = useTransform(radius, r => `circle(${r}% at ${origin}% 0%)`);
-  const opacity = useTransform(progress, [start, start + 0.012, end - 0.008, end], [0, 1, 1, 0]);
-  const copyOpacity = useTransform(progress, [start + 0.013, start + 0.049, end - 0.04, end - 0.014], [0, 1, 1, 0]);
-  const copyY = useTransform(progress, [start + 0.013, start + 0.049, end - 0.04, end - 0.014], [16, 0, 0, -8]);
-  const contentStyle = reduced ? undefined : { opacity: copyOpacity, y: copyY };
-  return <motion.article className="assist-milestone" style={reduced ? undefined : { opacity }}>
-    <motion.div className="assist-milestone__panel" style={reduced ? undefined : { clipPath }}>
-      <motion.div className="assist-milestone__meta" style={contentStyle}><span>{String(index + 1).padStart(2,'0')} / {String(SERVICES.length).padStart(2,'0')}</span><i aria-hidden="true"/><span>Expertise</span></motion.div>
-      <motion.h3 style={contentStyle}>{service.title}</motion.h3>
-      <motion.p style={contentStyle}>{service.line}</motion.p>
-      <motion.div className="assist-milestone__skills" style={contentStyle} aria-label="Technologies and capabilities">
-        {service.skills.map(skill => <span key={skill}>{skill}</span>)}
-      </motion.div>
-    </motion.div>
-  </motion.article>;
+function Chapter({ service, index }) {
+  return <article className="assist-orb-chapter">
+    <div className="assist-orb-chapter__top" data-orb-reveal>
+      <span>{String(index+1).padStart(2,'0')} / {String(SERVICES.length).padStart(2,'0')}</span><span>Expertise</span>
+    </div>
+    <div className="assist-orb-chapter__body" data-orb-reveal>
+      <h3>{service.title}</h3><p>{service.line}</p>
+    </div>
+    <div className="assist-orb-chapter__skills" data-orb-reveal aria-label="Technologies and capabilities">
+      {service.skills.map(skill => <span key={skill}>{skill}</span>)}
+    </div>
+  </article>;
 }
 
-export default function AssistSection() {
-  const sectionRef = useRef(null);
-  const reduced = useReducedMotion();
-  const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches);
-  useEffect(() => {
-    const query = window.matchMedia('(max-width: 760px)');
-    const change = () => setMobile(query.matches);
-    query.addEventListener('change', change);
-    return () => query.removeEventListener('change', change);
-  }, []);
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] });
-  const progress = useSpring(scrollYProgress, { stiffness: 110, damping: 32, mass: .28 });
-  // Strictly increasing x positions, with a pause at each milestone while its panel opens.
-  const ballPosition = useTransform(progress,
-    [0, .12, .263, .29, .433, .46, .603, .63, .773, .80, .943, .99, 1],
-    [7, 46, 46, 56.5, 56.5, 67, 67, 77.5, 77.5, 88, 88, 93, 93]);
-  const ballLeft = useTransform(ballPosition, value => value + '%');
-  const routeProgress = useTransform(ballPosition, value => Math.max(0, Math.min(1, (value - 7) / 86)));
-  const ballScale = useTransform(progress, [0, .12, .96, 1], [.65, 1, 1, 1]);
+const clamp = gsap.utils.clamp(0,1);
+const mix = (a,b,t) => a+(b-a)*t;
+const ease = gsap.parseEase('power2.inOut');
 
-  return <section ref={sectionRef} className={`assist-page assist-page--milestones ${reduced ? 'assist-page--reduced' : ''}`} aria-labelledby="assist-heading">
-    <div className="assist-stage">
+export default function AssistSection() {
+  const sectionRef = useRef(null), stageRef = useRef(null), orbRef = useRef(null);
+  const reduced = useReducedMotion();
+
+  useLayoutEffect(() => {
+    const section=sectionRef.current, stage=stageRef.current, orb=orbRef.current;
+    if(reduced || !section || !stage || !orb) return;
+    const chapters=Array.from(orb.querySelectorAll('.assist-orb-chapter'));
+    const groups=chapters.map(c=>Array.from(c.querySelectorAll('[data-orb-reveal]')));
+    let width=0,height=0,panelW=0,panelH=0,panelLeft=0,panelTop=0,small=14;
+    let active=-1,lastP=0,raw=0;
+    const playhead={value:0};
+
+    const measure=()=>{
+      width=stage.clientWidth;height=stage.clientHeight;
+      const mobile=width<=760;
+      small=mobile?12:14;
+      panelW=width*(mobile?.89:.54);
+      panelLeft=width*(mobile?.06:.40);
+      panelTop=height*(mobile?.34:.33);
+      panelH=height-panelTop-height*.065;
+      orb.style.setProperty('--orb-panel-w',panelW+'px');
+      orb.style.setProperty('--orb-panel-h',panelH+'px');
+    };
+
+    // One persistent element morphs from a small sphere into each chapter's paper surface.
+    // No path is drawn; the small orb is the only visual indicator.
+    function paint(value) {
+      const p=raw>=.985?1:raw<=0?0:clamp(value);
+      lastP=p;
+      let x=.07,y=.52,morph=0,idx=-1,op=0;
+      let priorTime=0,priorX=.07;
+      for(let i=0;i<SERVICES.length;i++){
+        const item=SERVICES[i], [start,end]=item.range, point=item.position/100;
+        if(p<start){
+          x=mix(priorX,point,ease(clamp((p-priorTime)/(start-priorTime))));
+          break;
+        }
+        if(p<=end){
+          x=point;idx=i;
+          const open=clamp((p-start)/.052),close=clamp((end-p)/.046);
+          morph=ease(Math.min(open,close));
+          op=Math.min(clamp((open-.49)/.51),clamp((close-.50)/.50));
+          break;
+        }
+        priorTime=end;priorX=point;x=point;
+        if(i===SERVICES.length-1)x=mix(point,.93,ease(clamp((p-end)/(1-end))));
+      }
+      if(idx!==active){
+        if(active>=0){gsap.set(chapters[active],{autoAlpha:0});gsap.set(groups[active],{opacity:0,y:14});}
+        if(idx>=0)gsap.set(chapters[idx],{autoAlpha:1});
+        active=idx;
+      }
+      if(idx>=0){
+        groups[idx].forEach((el,i)=>{
+          const a=clamp((op-i*.105)/(1-i*.105));
+          gsap.set(el,{opacity:a,y:(1-ease(a))*17});
+        });
+      }
+      const w=mix(small,panelW,morph),h=mix(small,panelH,morph);
+      const cx=mix(x*width,panelLeft+panelW/2,morph);
+      const cy=mix(y*height,panelTop+panelH/2,morph);
+      gsap.set(orb,{x:cx-w/2,y:cy-h/2,width:w,height:h,borderRadius:(50*(1-morph))+'%'});
+    }
+
+    measure();paint(0);
+    const scene=gsap.timeline({paused:true});
+    scene.to(playhead,{value:1,duration:1,ease:'none',onUpdate:()=>paint(playhead.value)});
+    const trigger=ScrollTrigger.create({
+      trigger:section,start:'top top',end:'bottom bottom',animation:scene,scrub:.32,
+      onUpdate:self=>{raw=self.progress;if(raw<=0||raw>=.985)paint(raw);},
+      onRefresh:self=>{raw=self.progress;measure();paint(self.progress);}
+    });
+    const words=section.querySelectorAll('.assist-title-line > span');
+    const titleTween=gsap.fromTo(words,{yPercent:105},{yPercent:0,stagger:.12,ease:'power2.out',
+      scrollTrigger:{trigger:section,start:'top 90%',end:'top 28%',scrub:.35}});
+    const observer=new ResizeObserver(()=>{measure();paint(lastP);});
+    observer.observe(stage);
+
+    // Smooth native wheel motion only within this scroll scene, preserving the rest
+    // of the site's navigation and existing scroll-linked sections.
+    const lenis=new Lenis({
+      autoRaf:false,smoothWheel:true,syncTouch:false,
+      virtualScroll:()=>{const r=section.getBoundingClientRect();return r.top<=1&&r.bottom>=window.innerHeight-1;}
+    });
+    const sync=()=>ScrollTrigger.update();
+    const tick=time=>lenis.raf(time*1000);
+    lenis.on('scroll',sync);
+    gsap.ticker.add(tick);
+    trigger.refresh();
+    return ()=>{
+      gsap.ticker.remove(tick);lenis.off('scroll',sync);lenis.destroy();
+      observer.disconnect();titleTween.scrollTrigger?.kill();titleTween.kill();trigger.kill();scene.kill();
+      gsap.set(words,{clearProps:'transform'});gsap.set(orb,{clearProps:'transform,width,height,borderRadius'});
+    };
+  },[reduced]);
+
+  return <section ref={sectionRef} className={`assist-page assist-page--orb ${reduced?'assist-page--reduced':''}`} aria-labelledby="assist-heading">
+    <div className="assist-stage" ref={stageRef}>
       <header className="assist-copy">
         <p className="assist-kicker">What I Do</p>
-        <h2 id="assist-heading">What can I help you with?</h2>
+        <h2 id="assist-heading"><span className="assist-title-line"><span>What can I</span></span><span className="assist-title-line"><span>help you with?</span></span></h2>
       </header>
-
-      {!reduced && <div className="assist-route" aria-hidden="true">
-        <motion.i className="assist-route__fill" style={{ scaleX: routeProgress }} />
-        {SERVICES.map(service => <i key={service.title} className="assist-route__point" style={{left: ((service.position - 7) / 86 * 100) + '%'}} />)}
-      </div>}
-
-      <div className="assist-services">
-        {SERVICES.map((service, index) => <ExpertisePanel key={service.title} service={service} index={index} progress={progress} reduced={reduced} mobile={mobile} />)}
-      </div>
-      {!reduced && <motion.i className="assist-ball" style={{ left: ballLeft, scale: ballScale }} aria-hidden="true" />}
+      {reduced
+        ? <div className="assist-orb-static">{SERVICES.map((service,index)=><Chapter key={service.title} service={service} index={index}/>)}</div>
+        : <div className="assist-ball" ref={orbRef}>{SERVICES.map((service,index)=><Chapter key={service.title} service={service} index={index}/>)}</div>}
     </div>
   </section>;
 }
