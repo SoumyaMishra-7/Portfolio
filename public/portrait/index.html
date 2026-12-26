@@ -18,7 +18,7 @@ a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible{outlin
 .hero{position:relative;isolation:isolate;flex:1;min-height:calc(100svh - 56px);overflow:hidden;container-type:size;background:#4f375e}
 .media{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;object-position:50% 50%;display:block;user-select:none;pointer-events:none}
 #wind{visibility:hidden}#wind.ready{visibility:visible}
-.display-name{position:absolute;inset:0;margin:0;pointer-events:none;color:#fffbe5;z-index:2;font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;font-size:min(13.6vw,23.3cqh);letter-spacing:-.025em;line-height:1.02;text-transform:uppercase}
+.display-name{position:absolute;inset:0;margin:0;pointer-events:none;color:#fffbe5;z-index:2;font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;font-size:min(13.6vw,22vh);letter-spacing:-.025em;line-height:1.02;text-transform:uppercase}
 .display-name span{position:absolute;white-space:nowrap;display:block;left:2.85%;top:6.5%}
 .display-name .last{left:auto;top:auto;right:2.85%;bottom:5.7%}
 .focus{position:absolute;z-index:3;width:var(--frame-w,30%);height:var(--frame-h,54%);left:var(--frame-x,50%);top:var(--frame-y,42%);transform:translate(-50%,-50%);border:1px solid rgba(255,249,228,.87);pointer-events:none}
@@ -52,37 +52,47 @@ a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible{outlin
  hero.addEventListener('pointermove',move,{passive:true});hero.addEventListener('pointerleave',()=>{tx=w*.5;ty=h*.42;if(!cursorRAF)cursorRAF=requestAnimationFrame(advance)});window.addEventListener('resize',sizeFrame,{passive:true});sizeFrame();
  // A single high-resolution image is sampled in a stationary coordinate system.
  // Only the feathered right-hand free-hair region is displaced. There are no AI video frames to morph or flicker.
- const gl=canvas.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false});
- if(!gl)return;
- const vertex='attribute vec2 p;varying vec2 uv;void main(){uv=vec2((p.x+1.0)*0.5,(1.0-p.y)*0.5);gl_Position=vec4(p,0.0,1.0);}';
- const fragment=`precision mediump float;
- varying vec2 uv; uniform sampler2D picture; uniform vec2 dimensions; uniform vec2 viewport; uniform float time;
- float band(float v,float a,float b,float c,float d){return smoothstep(a,b,v)*(1.0-smoothstep(c,d,v));}
- void main(){
-   float ar=dimensions.x/dimensions.y;float vr=viewport.x/viewport.y;
-   vec2 scale=vec2(1.0); if(vr<ar)scale.x=vr/ar;else scale.y=ar/vr;
-   vec2 center=vec2(vr<ar?0.52:0.5,0.5);
-   vec2 p=center+(uv-vec2(0.5))*scale;
-   // Feathered masks leave the face, face-framing hair, shoulder, and fabric untouched.
-   float hair=band(p.x,.654,.703,.787,.841)*band(p.y,.415,.50,.88,.98);
-   float wisps=band(p.x,.697,.733,.824,.858)*band(p.y,.455,.49,.665,.74);
-   float a=sin(time*0.85-p.y*7.0);
-   float b=sin(time*1.38+p.y*11.0-p.x*6.0);
-   vec2 d=vec2(hair*(.0024*a+.0012*b)+wisps*.0024*sin(time*.80-p.y*9.0),hair*(.0011*a+.0007*b));
-   gl_FragColor=texture2D(picture,clamp(p-d,vec2(0.001),vec2(0.999)));
- }`;
- function shader(type,source){let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
- let program;try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return;gl.useProgram(program)}catch{return}
- const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const attr=gl.getAttribLocation(program,'p');gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,2,gl.FLOAT,false,0,0);
- const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
- const dims=gl.getUniformLocation(program,'dimensions'),vp=gl.getUniformLocation(program,'viewport'),clock=gl.getUniformLocation(program,'time');let playing=!reduce.matches,loaded=false,animationRAF=0,start=0,frozenTime=0;
- function resize(){const r=hero.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.6);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(vp,canvas.width,canvas.height);if(loaded)draw(frozenTime)}
- function draw(t){gl.uniform1f(clock,t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
- function animate(now){if(!playing||document.hidden||!loaded){animationRAF=0;return}if(!start)start=now;frozenTime=(now-start)/1000;draw(frozenTime);animationRAF=requestAnimationFrame(animate)}
- function sync(){if(playing&&!document.hidden&&loaded){if(!animationRAF){start=performance.now()-frozenTime*1000;animationRAF=requestAnimationFrame(animate)}}else if(animationRAF){cancelAnimationFrame(animationRAF);animationRAF=0}btn.setAttribute('aria-pressed',String(!playing));btn.textContent=playing?'Pause motion  Ⅱ':'Play motion  ▶'}
- function ready(){if(!photo.naturalWidth)return;try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,photo);gl.uniform2f(dims,photo.naturalWidth,photo.naturalHeight);loaded=true;resize();draw(0);canvas.classList.add('ready');btn.hidden=false;sync()}catch{canvas.classList.remove('ready')}}
- btn.addEventListener('click',()=>{playing=!playing;sync()});document.addEventListener('visibilitychange',sync);reduce.addEventListener('change',()=>{playing=!reduce.matches;sync()});window.addEventListener('resize',resize,{passive:true});canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();playing=false;sync();canvas.classList.remove('ready');btn.hidden=true});
- if(photo.complete)ready();else photo.addEventListener('load',ready,{once:true});
+ fallback2D();
+ function fallback2D(){
+   const ctx=canvas.getContext('2d',{alpha:false});
+   if(!ctx)return;
+   let running=!reduce.matches, raf=0, t=0, last=0, drawn=0, loaded=false;
+   const smooth=(a,b,v)=>{let x=Math.max(0,Math.min(1,(v-a)/(b-a)));return x*x*(3-2*x)};
+   // A feathered, continuous inverse warp samples the same source pixels at every frame.
+   // It affects only the loose hair to the right of the face; no generated frames, cuts or whole-body movement.
+   let patch, source, cols, rows, left, top, pw, ph;
+   function initialize(){
+     const W=canvas.width,H=canvas.height;
+     left=Math.floor(W*.64); top=Math.floor(H*.39);
+     pw=Math.ceil(W*.23); ph=Math.min(H-top,Math.ceil(H*.61));
+     source=ctx.getImageData(left,top,pw,ph);
+     patch=ctx.createImageData(pw,ph);
+     cols=Array.from({length:pw},(_,j)=>{const x=(left+j)/W;return [smooth(.654,.710,x)*(1-smooth(.79,.855,x)),smooth(.697,.742,x)*(1-smooth(.82,.865,x))]});
+     rows=Array.from({length:ph},(_,j)=>{const y=(top+j)/H;return [y,smooth(.415,.50,y)*(1-smooth(.88,.985,y)),smooth(.455,.49,y)*(1-smooth(.665,.74,y))]});
+   }
+   function draw(t){
+     const input=source.data,out=patch.data,W=canvas.width;
+     for(let y=0;y<ph;y++){
+       const [v,weight,wisp]=rows[y];
+       const sway=W*weight*(.0041*Math.sin(t*.78-v*8)+.0013*Math.sin(t*1.25+v*11));
+       const fly=W*wisp*.0033*Math.sin(t*.84-v*9);
+       for(let x=0;x<pw;x++){
+         const [a,b]=cols[x],u=Math.max(0,Math.min(pw-1,x-sway*a-fly*b)),i=Math.floor(u),f=u-i;
+         const j=(y*pw+i)*4,k=(y*pw+x)*4,j2=(y*pw+Math.min(pw-1,i+1))*4;
+         out[k]=input[j]+(input[j2]-input[j])*f;
+         out[k+1]=input[j+1]+(input[j2+1]-input[j+1])*f;
+         out[k+2]=input[j+2]+(input[j2+2]-input[j+2])*f;
+         out[k+3]=255;
+       }
+     }
+     ctx.putImageData(patch,left,top);
+   }
+   function frame(now){if(!running||document.hidden||!loaded){raf=0;last=0;return}if(last)t+=(now-last)/1000;last=now;if(now-drawn>24){draw(t);drawn=now}raf=requestAnimationFrame(frame)}
+   function sync2(){if(running&&!document.hidden&&loaded){if(!raf){last=0;raf=requestAnimationFrame(frame)}}else if(raf){cancelAnimationFrame(raf);raf=0;last=0}btn.setAttribute('aria-pressed',String(!running));btn.textContent=running?'Pause motion  Ⅱ':'Play motion  ▶'}
+   function ready2(){if(!photo.naturalWidth)return;canvas.width=photo.naturalWidth;canvas.height=photo.naturalHeight;ctx.drawImage(photo,0,0);initialize();loaded=true;draw(0);canvas.classList.add('ready');btn.hidden=false;sync2()}
+   btn.addEventListener('click',()=>{running=!running;sync2()});document.addEventListener('visibilitychange',sync2);reduce.addEventListener('change',()=>{running=!reduce.matches;sync2()});if(photo.complete)ready2();else photo.addEventListener('load',ready2,{once:true});
+ }
+
 })();
 </script>
 </body>
