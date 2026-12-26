@@ -5,6 +5,7 @@ export default function ProjectPreview({ project }) {
   const frame = useRef(null);
   const video = useRef(null);
   const [playing, setPlaying] = useState(false);
+  const [hasFrame, setHasFrame] = useState(false);
   const [manual, setManual] = useState(null);
   const [visible, setVisible] = useState(false);
   const base = `/projects/${project.id}`;
@@ -18,6 +19,7 @@ export default function ProjectPreview({ project }) {
   useEffect(() => {
     const element = video.current;
     if (!element) return;
+    if (!visible) setHasFrame(false);
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => {
       const shouldPlay = visible && (manual ?? !preference.matches) && !document.hidden;
@@ -39,8 +41,8 @@ export default function ProjectPreview({ project }) {
       <div className="project-preview-matte" style={{ backgroundImage: `url(${base}.jpg)` }} aria-hidden="true" />
       <div className="project-preview-screen">
         <video ref={video} muted loop playsInline preload="none" poster={`${base}.jpg`} src={visible ? `${base}.mp4` : undefined}
-          onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} aria-label={`${project.title} silent project preview`} />
-        <img className={`project-preview-cover ${playing ? 'is-playing' : ''}`} src={`${base}.jpg`} alt={project.imageAlt} loading="lazy" decoding="async" />
+          onPlaying={() => { setPlaying(true); setHasFrame(true); }} onPause={() => setPlaying(false)} onError={() => { setPlaying(false); setHasFrame(false); }} aria-label={`${project.title} silent project preview`} />
+        <img className={`project-preview-cover ${hasFrame ? 'is-playing' : ''}`} src={`${base}.jpg`} alt={project.imageAlt} loading="lazy" decoding="async" />
       </div>
       <figcaption className="project-preview-caption">
         <span>{project.title} <span className="project-preview-divider">/</span> Product preview</span>

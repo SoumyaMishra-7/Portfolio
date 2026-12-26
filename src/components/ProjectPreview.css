@@ -36,7 +36,7 @@
   height: 100%;
   object-fit: contain;
 }
-.project-preview-cover { opacity: 1; transition: opacity .55s ease; pointer-events: none; }
+.project-preview-cover { opacity: 1; transition: opacity .12s ease; pointer-events: none; }
 .project-preview-cover.is-playing { opacity: 0; }
 .project-preview-caption {
   display: flex;
@@ -45,9 +45,10 @@
   color: #fff;
   font: 500 .68rem/1.4 "SFMono-Regular", Consolas, monospace;
   letter-spacing: .045em;
-  text-shadow: 0 1px 5px #0005;
+
   padding: .3rem 0 .9rem;
 }
+.project-preview-caption > span { background: #10131bba; padding: .42rem .65rem; border-radius: 3px; }
 .project-preview-divider { opacity: .6; margin: 0 .25rem; }
 .project-preview-caption button {
   width: 36px; height: 36px;

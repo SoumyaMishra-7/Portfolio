@@ -4,7 +4,7 @@ import './SelectedWorkPage.css';
 
 export default function SelectedWorkPage() {
   return (
-    <section className="selected-work-section" aria-labelledby="selected-work-title" data-scroll-scene>
+    <section className="selected-work-section" id="selected-work" aria-labelledby="selected-work-title" data-scroll-scene>
       <div className="selected-work-shell">
         <header className="selected-work-intro" data-reveal>
           <h2 id="selected-work-title">✦ SELECTED WORK</h2>
