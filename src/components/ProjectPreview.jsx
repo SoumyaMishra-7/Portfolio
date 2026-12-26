@@ -36,6 +36,20 @@ export default function ProjectPreview({ project }) {
     };
   }, [visible, manual]);
 
+  // Projects with a live animated demo but no recorded media use their real deployed homepage.
+  if (project.livePreview) return (
+    <figure ref={frame} className="project-preview" style={{ '--matte': project.matte, '--project-accent': project.accent, '--preview-ratio': project.previewRatio }}>
+      <div className="project-preview-screen" style={{ background: '#0c141b' }}>
+        <iframe title={project.imageAlt} src={project.live} loading="lazy" tabIndex={-1} aria-hidden="true"
+          sandbox="allow-scripts allow-same-origin" style={{ position: 'absolute', inset: 0, border: 0, width: '250%', height: '250%', transform: 'scale(.4)', transformOrigin: 'top left', pointerEvents: 'none' }} />
+      </div>
+      <figcaption className="project-preview-caption">
+        <span>{project.title} <span className="project-preview-divider">/</span> Live preview</span>
+        <a href={project.live} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title} preview`} style={{ color: '#fff', fontSize: '1rem', textDecoration: 'none' }}>↗</a>
+      </figcaption>
+    </figure>
+  );
+
   return (
     <figure ref={frame} className="project-preview" style={{ '--matte': project.matte, '--project-accent': project.accent, '--preview-ratio': project.previewRatio }}>
       <div className="project-preview-matte" style={{ backgroundImage: `url(${base}.jpg)` }} aria-hidden="true" />
