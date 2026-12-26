@@ -73,12 +73,6 @@ export const archiveProjects = [
     accent: '#e7b7bf', matte: '#b58a89', imageAlt: 'BakeAssist bakery operations product',
   },
   {
-    group: 'application', id: 'moodmap', title: 'MoodMap', type: 'Music discovery · Design preview',
-    description: 'An editorial listening-room concept with mood-based artwork, station discovery and a changing visual experience.',
-    stack: ['Interactive UI', 'Music discovery'], live: 'https://moodmap-radio.vercel.app/', source: github + 'Moodmap',
-    accent: '#dfba8a', matte: '#8e795e', imageAlt: 'MoodMap listening room and mood selection',
-  },
-  {
     group: 'concept', id: 'aarvika', title: 'Aarvika Saree Studio', type: 'Fashion · Website concept',
     description: 'A boutique storefront concept with collection discovery, wishlists and shopping bag interactions.',
     stack: ['E-commerce UI', 'Product discovery'], live: 'https://aarvika-saree-studio.vercel.app/',
