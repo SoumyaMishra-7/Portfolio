@@ -317,3 +317,52 @@
 @media (max-width: 760px) {
   .assist-service--right .assist-service__panel { right: 0; left: auto; }
 }
+
+/* A single horizontal route and one expanding panel at each right-hand milestone. */
+.assist-page--milestones {height: 550vh; min-height: 3700px; --assist-track-y: 37%; background: #0a0a0a;}
+.assist-page--milestones .assist-stage {background:#0a0a0a; }
+.assist-page--milestones .assist-copy {top:clamp(1.8rem,5vh,4rem);left:6%;width:88%;mix-blend-mode:normal;}
+.assist-page--milestones .assist-copy h2 {max-width:12ch;font-size:clamp(3rem,6.4vw,6.5rem);line-height:.93;}
+.assist-page--milestones .assist-ball {top:var(--assist-track-y);left:7%;width:15px;height:15px;mix-blend-mode:difference;}
+.assist-route {position:absolute;top:var(--assist-track-y);left:7%;right:7%;height:1px;background:#ffffff25;z-index:4;pointer-events:none;}
+.assist-route__fill {position:absolute;inset:0;background:#f4f2ec;transform-origin:left;}
+.assist-route__point {position:absolute;top:50%;width:9px;height:9px;border:1px solid #b4b4b4;border-radius:50%;background:#0a0a0a;transform:translate(-50%,-50%);}
+.assist-milestone {position:absolute;inset:0;pointer-events:none;}
+.assist-milestone__panel {position:absolute;z-index:3;top:var(--assist-track-y);left:40%;right:6%;bottom:7%;overflow:hidden;background:#f4f2ec;color:#0a0a0a;box-shadow:0 18px 55px #0005;will-change:clip-path;display:flex;flex-direction:column;justify-content:center;gap:clamp(.85rem,1.9vh,1.5rem);padding:clamp(1.6rem,3.5vw,3.8rem);}
+.assist-milestone__meta {display:flex;align-items:center;gap:.8rem;font-size:clamp(.64rem,.9vw,.82rem);letter-spacing:.13em;text-transform:uppercase;font-weight:600;color:#635e57;}
+.assist-milestone__meta i {width:26px;height:1px;background:#9a938a;display:block;}
+.assist-milestone__panel h3 {font-size:clamp(2rem,3.8vw,4.1rem);line-height:1.02;font-weight:400;letter-spacing:-.06em;margin:0;max-width:17ch;text-wrap:balance;}
+.assist-milestone__panel p {font-size:clamp(1rem,1.4vw,1.45rem);line-height:1.45;font-weight:400;letter-spacing:-.016em;color:#47443f;margin:0;max-width:47ch;}
+.assist-milestone__skills {display:flex;flex-wrap:wrap;gap:.45rem;margin-top:clamp(.2rem,1.1vh,.9rem);}
+.assist-milestone__skills span {border:1px solid #bfb9ae;color:#37332f;padding:.45rem .65rem;font-size:clamp(.68rem,.9vw,.83rem);line-height:1.15;border-radius:2px;white-space:nowrap;}
+.assist-page--milestones.assist-page--reduced {height:auto;min-height:0;}
+.assist-page--milestones.assist-page--reduced .assist-stage {position:relative;height:auto;overflow:visible;padding:clamp(3rem,6vw,6rem) 6%;}
+.assist-page--milestones.assist-page--reduced .assist-copy {position:relative;left:auto;top:auto;width:100%;margin:0 0 3rem;}
+.assist-page--milestones.assist-page--reduced .assist-services {position:relative;display:grid;gap:1.2rem;max-width:88%;margin-left:auto;}
+.assist-page--milestones.assist-page--reduced .assist-milestone {position:relative;min-height:0;}
+.assist-page--milestones.assist-page--reduced .assist-milestone__panel {position:relative;inset:auto;min-height:260px;clip-path:none;}
+@media (max-width:760px) {
+ .assist-page--milestones {height:500vh;min-height:3200px;--assist-track-y:35%;}
+ .assist-page--milestones .assist-copy {top:5vh;left:6%;width:88%;}
+ .assist-page--milestones .assist-copy h2 {font-size:clamp(2.65rem,11vw,4.6rem);max-width:12ch;}
+ .assist-page--milestones .assist-ball {width:12px;height:12px;}
+ .assist-milestone__panel {left:8%;right:5%;bottom:5%;padding:clamp(1.2rem,5vw,2.2rem);gap:clamp(.7rem,1.5vh,1.1rem);}
+ .assist-milestone__panel h3 {font-size:clamp(1.85rem,7.5vw,3.2rem);}
+ .assist-milestone__panel p {font-size:clamp(.95rem,4vw,1.2rem);}
+ .assist-page--milestones.assist-page--reduced .assist-services {max-width:100%;}
+}
+@media (max-height:650px) and (min-width:761px) {
+ .assist-page--milestones {--assist-track-y:35%;}
+ .assist-page--milestones .assist-copy h2 {font-size:clamp(2.8rem,5.4vw,4.6rem);}
+ .assist-milestone__panel {padding:1.25rem 2rem;gap:.7rem;}
+ .assist-milestone__panel h3 {font-size:clamp(1.8rem,3.2vw,2.65rem);}
+ .assist-milestone__panel p {font-size:1rem;}
+}
+@media (max-height:650px) and (max-width:760px) {
+ .assist-page--milestones {--assist-track-y:33%;}
+ .assist-page--milestones .assist-copy h2 {font-size:clamp(2.1rem,9vw,3.2rem);}
+ .assist-milestone__panel {padding:1rem;gap:.55rem;}
+ .assist-milestone__panel h3 {font-size:1.65rem;}
+ .assist-milestone__panel p {font-size:.9rem;}
+ .assist-milestone__skills span {padding:.3rem .45rem;font-size:.68rem;}
+}
