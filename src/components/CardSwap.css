@@ -366,3 +366,51 @@
  .assist-milestone__panel p {font-size:.9rem;}
  .assist-milestone__skills span {padding:.3rem .45rem;font-size:.68rem;}
 }
+
+/* ORB / editorial scroll experience. No track, rails, markers or floating UI. */
+.assist-page--orb{height:560vh;min-height:3900px;background:#0a0a0a;color:#f4f2ec;}
+.assist-page--orb .assist-stage{background:#0a0a0a;isolation:isolate;}
+.assist-page--orb .assist-copy{position:absolute;top:clamp(2rem,6.3vh,5rem);left:6%;width:88%;max-width:none;z-index:2;mix-blend-mode:normal;pointer-events:none;}
+.assist-page--orb .assist-copy h2{font-size:clamp(3.3rem,7vw,7.7rem);max-width:14ch;line-height:.91;letter-spacing:-.075em;font-weight:300;margin:0;}
+.assist-title-line{display:block;overflow:hidden;padding-bottom:.09em;margin-bottom:-.09em}
+.assist-title-line>span{display:block;will-change:transform}
+.assist-page--orb .assist-kicker{color:#9b9994;margin-bottom:1rem;letter-spacing:.17em}
+.assist-page--orb .assist-ball{position:absolute;top:0;left:0;translate:none;transform:none;width:14px;height:14px;border-radius:50%;background:#f4f2ec;color:#111;z-index:3;mix-blend-mode:normal;box-shadow:0 6px 30px #0004;overflow:hidden;will-change:transform,width,height,border-radius;pointer-events:none;}
+.assist-orb-chapter{position:absolute;top:0;left:0;width:var(--orb-panel-w,100%);height:var(--orb-panel-h,100%);display:flex;flex-direction:column;justify-content:space-between;gap:1rem;padding:clamp(1.8rem,3.5vw,4rem);visibility:hidden;opacity:0;overflow:hidden;}
+.assist-orb-chapter__top{display:flex;justify-content:space-between;align-items:center;gap:.75rem;color:#6b655b;font-size:clamp(.68rem,.83vw,.8rem);font-weight:600;letter-spacing:.13em;text-transform:uppercase;}
+.assist-orb-chapter__symbol{display:block;width:11px;height:11px;background:#4d463b;border-radius:50%;}
+.assist-orb-chapter__body{display:flex;flex-direction:column;gap:clamp(.9rem,2vh,1.5rem);}
+.assist-orb-chapter h3{font-weight:400;font-size:clamp(2.2rem,4.4vw,4.75rem);line-height:.99;letter-spacing:-.065em;max-width:13ch;margin:0;color:#161513;text-wrap:balance;}
+.assist-orb-chapter p{margin:0;max-width:43ch;color:#49453f;font-size:clamp(1rem,1.45vw,1.42rem);line-height:1.4;font-weight:400;letter-spacing:-.015em;}
+.assist-orb-chapter__skills{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:center;color:#706a60;font-size:clamp(.72rem,.95vw,.88rem);font-weight:500;line-height:1.35;}
+.assist-orb-chapter__skills span:not(:last-child)::after{content:'·';display:inline-block;margin-left:.7rem;color:#a29b8f}
+.assist-page--orb.assist-page--reduced{height:auto;min-height:0;}
+.assist-page--orb.assist-page--reduced .assist-stage{position:relative;height:auto;overflow:visible;padding:clamp(3rem,7vw,7rem) 6%;}
+.assist-page--orb.assist-page--reduced .assist-copy{position:relative;top:auto;left:auto;margin:0 0 3rem;width:100%;}
+.assist-orb-static{display:grid;gap:1rem;margin-left:auto;max-width:70rem;}
+.assist-orb-static .assist-orb-chapter{position:relative;inset:auto;width:100%;height:auto;min-height:280px;visibility:visible;opacity:1;background:#f4f2ec;color:#111;gap:2rem;}
+@media(max-width:760px){
+ .assist-page--orb{height:520vh;min-height:3400px;}
+ .assist-page--orb .assist-copy{top:5vh;left:6%;width:88%;}
+ .assist-page--orb .assist-copy h2{font-size:clamp(2.8rem,11.5vw,4.8rem);max-width:13ch;}
+ .assist-orb-chapter{padding:clamp(1.25rem,5vw,2.2rem);gap:1rem;}
+ .assist-orb-chapter h3{font-size:clamp(1.9rem,8.5vw,3.25rem);max-width:15ch;}
+ .assist-orb-chapter p{font-size:clamp(.96rem,4vw,1.16rem);}
+ .assist-orb-chapter__skills{font-size:.75rem;gap:.3rem .5rem;}
+ .assist-orb-chapter__skills span:not(:last-child)::after{margin-left:.5rem;}
+}
+@media(max-height:650px){
+ .assist-page--orb .assist-copy h2{font-size:clamp(2.5rem,5.5vw,4.6rem);}
+ .assist-orb-chapter{padding:1.3rem 1.7rem;gap:.65rem;}
+ .assist-orb-chapter h3{font-size:clamp(1.8rem,3.3vw,2.8rem);}
+ .assist-orb-chapter p{font-size:.98rem;}
+ .assist-orb-chapter__body{gap:.65rem;}
+}
+@media(max-height:650px) and (max-width:760px){
+ .assist-page--orb .assist-copy h2{font-size:clamp(2.25rem,9vw,3.2rem);}
+ .assist-orb-chapter{padding:1rem;gap:.6rem;}
+ .assist-orb-chapter h3{font-size:clamp(1.55rem,6.5vw,2rem);}
+ .assist-orb-chapter p{font-size:.88rem;line-height:1.32;}
+ .assist-orb-chapter__skills{font-size:.66rem;}
+}
+@media(prefers-reduced-motion:reduce){.assist-title-line>span{transform:none!important;opacity:1!important;}}
