@@ -29,6 +29,9 @@ a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible{outlin
 .display-name .last{left:auto;top:auto;right:2.85%;bottom:5.7%}
 .focus{position:absolute;z-index:3;width:var(--frame-w,30%);height:var(--frame-h,54%);left:var(--frame-x,50%);top:var(--frame-y,42%);transform:translate(-50%,-50%);border:1px solid rgba(255,249,228,.87);pointer-events:none}
 .focus i{position:absolute;width:8px;height:8px;background:#fffbe5}.focus i:nth-child(1){top:-4px;left:-4px}.focus i:nth-child(2){top:-4px;right:-4px}.focus i:nth-child(3){bottom:-4px;left:-4px}.focus i:nth-child(4){bottom:-4px;right:-4px}
+/* Editor-style cursor, aligned to the real pointer hotspot. */
+.portrait-pointer{display:none;position:absolute;z-index:6;left:var(--pointer-x,50%);top:var(--pointer-y,42%);width:34px;height:36px;pointer-events:none;transform:translate(-3px,-3px);filter:drop-shadow(0 2px 3px #160c244d)}
+@media(pointer:fine) and (prefers-reduced-motion:no-preference){.hero.cursor-ready{cursor:none}.hero.cursor-ready:not(.pointer-away) .portrait-pointer{display:block}.hero.cursor-ready:has(.motion:hover) .portrait-pointer{display:none}}
 .motion{position:absolute;z-index:4;bottom:2.5%;left:2.85%;color:#fffbe5;border:1px solid #fff9e44a;border-radius:30px;background:#271a344f;font:inherit;font-size:.75rem;cursor:pointer;padding:.65rem .9rem;transition:background .2s}.motion:hover{background:#271a34b3}
 @media(max-width:640px){.header{height:58px;padding:0 5vw;font-size:.78rem}.nav{gap:18px}.nav .about{display:none}.hero{min-height:calc(100svh - 58px)}.display-name{font-size:23vw;letter-spacing:-.028em}.display-name span{left:4%;top:5%}.display-name .last{right:4%;bottom:7%}.media{object-position:52% 50%}.motion{left:4%;bottom:2%;font-size:.68rem}.contact{gap:.4rem}}
 @media(pointer:coarse),(prefers-reduced-motion:reduce){.focus{display:none}}
@@ -44,6 +47,7 @@ a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible{outlin
 <div class="focus-blur" aria-hidden="true"></div>
 <h1 class="display-name"><span>Soumya</span><span class="last">Mishra</span></h1>
 <div class="focus" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<svg class="portrait-pointer" viewBox="0 0 34 36" aria-hidden="true" focusable="false"><path d="M3 3 L8.5 32 L15.4 22.1 L30.2 17.5 Z" fill="#121016" stroke="#fff9e4" stroke-width="1.65" stroke-linejoin="round"/></svg>
 <button class="motion" id="motion" type="button" aria-pressed="false" hidden>Pause motion &nbsp;Ⅱ</button>
 </section>
 </main>
@@ -55,8 +59,8 @@ a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible{outlin
  function renderFrame(){hero.style.setProperty('--frame-x',x+'px');hero.style.setProperty('--frame-y',y+'px')}
  function sizeFrame(){const r=hero.getBoundingClientRect();w=r.width;h=r.height;fw=Math.min(w*.30,h*.62);fh=Math.min(h*.54,fw*1.12);hero.style.setProperty('--frame-w',fw+'px');hero.style.setProperty('--frame-h',fh+'px');x=tx=w*.5;y=ty=h*.42;renderFrame()}
  function advance(){x+=(tx-x)*.14;y+=(ty-y)*.14;renderFrame();if(Math.abs(tx-x)+Math.abs(ty-y)>.16)cursorRAF=requestAnimationFrame(advance);else{cursorRAF=0;x=tx;y=ty;renderFrame()}}
- function move(e){if(e.pointerType==='touch'||reduce.matches)return;const b=hero.getBoundingClientRect();tx=clamp(e.clientX-b.left,fw/2,w-fw/2);ty=clamp(e.clientY-b.top,fh/2,h-fh/2);if(!cursorRAF)cursorRAF=requestAnimationFrame(advance)}
- hero.addEventListener('pointermove',move,{passive:true});hero.addEventListener('pointerleave',()=>{tx=w*.5;ty=h*.42;if(!cursorRAF)cursorRAF=requestAnimationFrame(advance)});window.addEventListener('resize',sizeFrame,{passive:true});sizeFrame();
+ function move(e){if(e.pointerType==='touch'||reduce.matches)return;const b=hero.getBoundingClientRect();hero.classList.remove('pointer-away');const px=e.clientX-b.left,py=e.clientY-b.top;hero.style.setProperty('--pointer-x',px+'px');hero.style.setProperty('--pointer-y',py+'px');tx=clamp(px,fw/2,w-fw/2);ty=clamp(py,fh/2,h-fh/2);if(!cursorRAF)cursorRAF=requestAnimationFrame(advance)}
+ hero.addEventListener('pointermove',move,{passive:true});hero.addEventListener('pointerleave',()=>{hero.classList.add('pointer-away');tx=w*.5;ty=h*.42;if(!cursorRAF)cursorRAF=requestAnimationFrame(advance)});window.addEventListener('resize',sizeFrame,{passive:true});sizeFrame();hero.classList.add('cursor-ready');
  // A single high-resolution image is sampled in a stationary coordinate system.
  // Only the feathered right-hand free-hair region is displaced. There are no AI video frames to morph or flicker.
  fallback2D();
