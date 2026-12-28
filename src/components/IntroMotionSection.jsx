@@ -1,3 +1,4 @@
+import AssistSection from './AssistSection';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useReducedMotion } from 'motion/react';
 const portraitStyles = "@import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');\n\n.portrait-home a{color:inherit;text-decoration:none}.portrait-home a:focus-visible,.portrait-home button:focus-visible{outline:2px solid #fff9e4;outline-offset:5px}\n.portrait-home{font-family:Arial,sans-serif;color:#fff9e4;min-height:100svh;display:flex;flex-direction:column;background:#241733}\n.portrait-header{flex-shrink:0;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 2.85vw;position:relative;z-index:5;font-size:.86rem}\n.portrait-nav{display:flex;gap:clamp(14px,2.6vw,42px);align-items:center}.portrait-nav a{opacity:.83}.portrait-nav a:hover,.portrait-nav a:focus-visible{opacity:1}.portrait-nav .portrait-active{opacity:1;text-decoration:underline;text-underline-offset:4px}\n.portrait-contact{display:flex;align-items:center;gap:.8rem}.portrait-contact span{display:grid;place-items:center;border:1px solid #ffffff35;border-radius:50%;width:30px;height:30px}\n.portrait-hero{position:relative;isolation:isolate;flex:1;min-height:calc(100svh - 56px);overflow:hidden;container-type:size;background:#4f375e}\n.portrait-media{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;object-position:50% 50%;display:block;user-select:none;pointer-events:none}\n#portrait-home-wind{visibility:hidden}#portrait-home-wind.ready{visibility:visible}\n/* Optical focus: one live portrait, blurred only outside the moving selection. */\n.portrait-focus-blur{position:absolute;inset:0;z-index:1;pointer-events:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);\n --l:calc(var(--frame-x,50%) - var(--frame-w,30%)/2);--r:calc(var(--frame-x,50%) + var(--frame-w,30%)/2);--t:calc(var(--frame-y,42%) - var(--frame-h,54%)/2);--b:calc(var(--frame-y,42%) + var(--frame-h,54%)/2);\n clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--l) var(--t),var(--l) var(--b),var(--r) var(--b),var(--r) var(--t),var(--l) var(--t),0 0)}\n@media(pointer:coarse),(prefers-reduced-motion:reduce){.portrait-focus-blur{display:none}}\n\n.portrait-display-name{position:absolute;inset:0;margin:0;pointer-events:none;color:#fffbe5;z-index:2;font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;font-size:min(13.6vw,22vh);letter-spacing:-.025em;line-height:1.02;text-transform:uppercase}\n.portrait-display-name span{position:absolute;white-space:nowrap;display:block;left:2.85%;top:6.5%}\n.portrait-display-name .portrait-last{left:auto;top:auto;right:2.85%;bottom:5.7%}\n.portrait-focus{position:absolute;z-index:3;width:var(--frame-w,30%);height:var(--frame-h,54%);left:var(--frame-x,50%);top:var(--frame-y,42%);transform:translate(-50%,-50%);border:1px solid rgba(255,249,228,.87);pointer-events:none}\n.portrait-focus i{position:absolute;width:8px;height:8px;background:#fffbe5}.portrait-focus i:nth-child(1){top:-4px;left:-4px}.portrait-focus i:nth-child(2){top:-4px;right:-4px}.portrait-focus i:nth-child(3){bottom:-4px;left:-4px}.portrait-focus i:nth-child(4){bottom:-4px;right:-4px}\n/* Editor-style cursor, aligned to the real pointer hotspot. */\n.portrait-pointer{display:none;position:absolute;z-index:6;left:var(--pointer-x,50%);top:var(--pointer-y,42%);width:34px;height:36px;pointer-events:none;transform:translate(-3px,-3px);filter:drop-shadow(0 2px 3px #160c244d)}\n@media(pointer:fine) and (prefers-reduced-motion:no-preference){.portrait-hero.cursor-ready{cursor:none}.portrait-hero.cursor-ready:not(.pointer-away) .portrait-pointer{display:block}.portrait-hero.cursor-ready:has(.portrait-motion:hover) .portrait-pointer{display:none}}\n.portrait-motion{position:absolute;z-index:4;bottom:2.5%;left:2.85%;color:#fffbe5;border:1px solid #fff9e44a;border-radius:30px;background:#271a344f;font:inherit;font-size:.75rem;cursor:pointer;padding:.65rem .9rem;transition:background .2s}.portrait-motion:hover{background:#271a34b3}\n@media(max-width:640px){.portrait-header{height:58px;padding:0 5vw;font-size:.78rem}.portrait-nav{gap:18px}.portrait-nav .portrait-about{display:none}.portrait-hero{min-height:calc(100svh - 58px)}.portrait-display-name{font-size:23vw;letter-spacing:-.028em}.portrait-display-name span{left:4%;top:5%}.portrait-display-name .portrait-last{right:4%;bottom:7%}.portrait-media{object-position:52% 50%}.portrait-motion{left:4%;bottom:2%;font-size:.68rem}.portrait-contact{gap:.4rem}}\n@media(pointer:coarse),(prefers-reduced-motion:reduce){.portrait-focus{display:none}}\n@media(prefers-reduced-motion:reduce){#portrait-home-wind{display:none}.portrait-motion{display:none}}\n";
@@ -80,7 +81,7 @@ function PortraitHero() {
 
 
 const transitionStyles = `
-.portrait-sequence{height:280svh;margin-bottom:-100svh;position:relative;z-index:4;pointer-events:none}
+.portrait-sequence{height:620svh;margin-bottom:0;position:relative;z-index:4;pointer-events:none}
 .portrait-sequence .portrait-pin{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;background:#0a0a0a;pointer-events:auto}
 .portrait-pin .portrait-home{height:100%;min-height:0;position:absolute;inset:0;background:#241733}
 .portrait-pin .portrait-hero{min-height:0}
@@ -110,11 +111,11 @@ export default function IntroMotionSection() {
     function draw(){
       frame=0;
       const h=pin.clientHeight,w=pin.clientWidth;
-      const p=Math.max(0,Math.min(1,-root.getBoundingClientRect().top/Math.max(1,root.offsetHeight-h)));
+      const p=Math.max(0,Math.min(1,-root.getBoundingClientRect().top/Math.max(1,1.8*h)));
       if(previous===p)return;
       previous=p;
       const stacked=w<=760 && h>w;
-      const fade=step(p,0,.115),split=step(p,.105,.365),exit=step(p,.745,.975);
+      const fade=step(p,0,.115),split=step(p,.105,.365),exit=0;
       const coverage=(split+exit)/2;
       const reading=p>.113;
       hero.classList.toggle('reading',reading);hero.parentElement.classList.toggle('reading',reading);
@@ -135,9 +136,8 @@ export default function IntroMotionSection() {
         word.style.opacity=t;
         word.style.transform='translateY('+((1-t)*108)+'%)';
       });
-      pin.style.opacity=1-step(p,.975,1);
-      pin.style.pointerEvents=p>=.975?'none':'auto';
-      pin.style.visibility=p>=1?'hidden':'visible';
+      copy.style.opacity=1-step(p,.84,1);
+      copy.style.translate='0 '+(-step(p,.84,1)*h*.145)+'px';
     }
     function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
     const resize=()=>{previous=-1;schedule()};
@@ -148,12 +148,12 @@ export default function IntroMotionSection() {
     draw();
     return ()=>{observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',resize)};
   },[reduced]);
-  if(reduced)return <PortraitHero/>;
+  if(reduced)return <><PortraitHero/><AssistSection reduced/></>;
   return <div className="portrait-sequence" ref={ref}>
     <style>{transitionStyles}</style>
     <div className="portrait-pin">
       <PortraitHero/>
-      <div className="split-sheet assist-page--orb" aria-hidden="true">
+      <div className="split-sheet assist-page--orb">
         <header className="assist-copy">
           <p className="assist-kicker">What I Do</p>
           <h2>{['What can I','help you with?'].map(line=>
@@ -162,6 +162,7 @@ export default function IntroMotionSection() {
             )}</span></span>
           )}</h2>
         </header>
+        <AssistSection/>
       </div>
     </div>
   </div>;
