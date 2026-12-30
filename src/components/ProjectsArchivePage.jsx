@@ -9,7 +9,6 @@ const filters = [
   { id: 'all', label: 'All projects' },
   { id: 'application', label: 'Applications' },
   { id: 'client', label: 'Client work' },
-  { id: 'concept', label: 'Website concepts' },
 ];
 
 export default function ProjectsArchivePage() {

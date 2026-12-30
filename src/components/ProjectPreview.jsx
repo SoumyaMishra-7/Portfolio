@@ -8,10 +8,15 @@ export default function ProjectPreview({ project }) {
   const [hasFrame, setHasFrame] = useState(false);
   const [manual, setManual] = useState(null);
   const [visible, setVisible] = useState(false);
+  const original = project.id === 'punar';
+  const [loaded, setLoaded] = useState(false);
   const base = `/projects/${project.id}`;
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: .25 });
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setLoaded(true);
+      setVisible(entry.isIntersecting);
+    }, { threshold: .25 });
     if (frame.current) observer.observe(frame.current);
     return () => observer.disconnect();
   }, []);
@@ -19,7 +24,7 @@ export default function ProjectPreview({ project }) {
   useEffect(() => {
     const element = video.current;
     if (!element) return;
-    if (!visible) setHasFrame(false);
+    if (original && !visible) setHasFrame(false);
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => {
       const shouldPlay = visible && (manual ?? !preference.matches) && !document.hidden;
@@ -34,7 +39,7 @@ export default function ProjectPreview({ project }) {
       document.removeEventListener('visibilitychange', sync);
       element.pause();
     };
-  }, [visible, manual]);
+  }, [visible, manual, original]);
 
   // Projects with a live animated demo but no recorded media use their real deployed homepage.
   if (project.livePreview) return (
@@ -54,7 +59,7 @@ export default function ProjectPreview({ project }) {
     <figure ref={frame} className="project-preview" style={{ '--matte': project.matte, '--project-accent': project.accent, '--preview-ratio': project.previewRatio }}>
       <div className="project-preview-matte" style={{ backgroundImage: `url(${base}.jpg)` }} aria-hidden="true" />
       <div className="project-preview-screen">
-        <video ref={video} muted loop playsInline preload="none" poster={`${base}.jpg`} src={visible ? `${base}.mp4` : undefined}
+        <video ref={video} muted loop playsInline preload="none" poster={`${base}.jpg`} src={(original ? visible : loaded) ? `${base}.mp4${original ? '' : '?v=steady1'}` : undefined}
           onPlaying={() => { setPlaying(true); setHasFrame(true); }} onPause={() => setPlaying(false)} onError={() => { setPlaying(false); setHasFrame(false); }} aria-label={`${project.title} silent project preview`} />
         <img className={`project-preview-cover ${hasFrame ? 'is-playing' : ''}`} src={`${base}.jpg`} alt={project.imageAlt} loading="lazy" decoding="async" />
       </div>

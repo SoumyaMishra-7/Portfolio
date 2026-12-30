@@ -73,10 +73,4 @@ export const archiveProjects = [
     stack: ['Web application', 'Student portfolios'], live: 'https://campus-bloom-yjyp.vercel.app/home',
     accent: '#a8c8b7', matte: '#7b9b8a', imageAlt: 'CampusBloom achievement portal homepage',
   },
-  {
-    group: 'concept', id: 'gifts', title: 'The Gift Edit', type: 'Personalisation · Website concept',
-    description: 'An interactive gifting concept that recommends ideas based on occasion, recipient, budget and preferred style.',
-    stack: ['Interactive form', 'Product discovery'], live: 'https://personalized-gift-edit-demo.vercel.app/',
-    accent: '#e7b4b6', matte: '#b69697', imageAlt: 'The Gift Edit personalised gift selector',
-  },
 ];
